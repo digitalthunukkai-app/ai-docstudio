@@ -127,19 +127,19 @@
         </div>
       </div>
 
-      <!-- Native <label> triggers work reliably on Mobile & Desktop -->
+      <!-- Direct native <input type="file"> overlay works reliably on all Mobile & Desktop browsers -->
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <label for="fileInput" id="uploadBtn" class="cursor-pointer px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+        <div class="relative overflow-hidden cursor-pointer px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-solid fa-cloud-arrow-up"></i> <span>Upload File</span>
-        </label>
+          <input id="fileInput" type="file" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+        </div>
         <button id="pasteImageBtn" type="button" class="px-3 py-1.5 rounded-full theme-input hover:border-cyan-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-regular fa-paste text-cyan-400"></i> <span class="hidden sm:inline">Paste Image</span><span class="sm:hidden">Paste</span>
         </button>
-        <label for="cameraInput" id="cameraBtn" class="cursor-pointer px-3 py-1.5 rounded-full theme-input hover:border-indigo-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+        <div class="relative overflow-hidden cursor-pointer px-3 py-1.5 rounded-full theme-input hover:border-indigo-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-solid fa-camera text-indigo-400"></i> <span class="hidden sm:inline">Camera</span>
-        </label>
-        <input id="fileInput" type="file" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png" class="sr-only" />
-        <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+        </div>
       </div>
     </header>
 
@@ -477,4 +477,693 @@
 
   <!-- Bottom Floating Action Dock -->
   <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-card rounded-full px-3 py-1.5 shadow-2xl flex items-center gap-1 sm:gap-2">
-    <button id="dockHomeBtn" type="button" class="w-10 h-10 rounded-full hover:bg-blue-500/20 text-blue-400 flex items-center justify-center transition
+    <button id="dockHomeBtn" type="button" class="w-10 h-10 rounded-full hover:bg-blue-500/20 text-blue-400 flex items-center justify-center transition" title="Home Dashboard">
+      <i class="fa-solid fa-house"></i>
+    </button>
+    <button id="dockHistoryBtn" type="button" class="w-10 h-10 rounded-full hover:bg-cyan-500/20 text-cyan-400 flex items-center justify-center transition" title="History">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+    </button>
+    <button id="dockThemeBtn" type="button" class="w-10 h-10 rounded-full hover:bg-amber-500/20 text-amber-400 flex items-center justify-center transition" title="Toggle Dark / Light Mode">
+      <i id="themeIcon" class="fa-solid fa-sun"></i>
+    </button>
+    <button id="dockSettingsBtn" type="button" class="w-10 h-10 rounded-full hover:bg-indigo-500/20 text-indigo-400 flex items-center justify-center transition" title="Settings & Gemini API Key">
+      <i class="fa-solid fa-gear"></i>
+    </button>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-gear text-indigo-400"></i> Settings</h3>
+        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-500/20"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="apiKeyInput" class="text-xs font-semibold opacity-80">Gemini API Key (Option 1: Personal Key)</label>
+        <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="theme-input rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-400" />
+        <p class="text-[11px] opacity-60">Stored locally in your browser only. Leave empty if using the Cloudflare Worker below.</p>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="workerUrlInput" class="text-xs font-semibold opacity-80">Cloudflare Worker URL (Option 2: Shared Proxy)</label>
+        <input id="workerUrlInput" type="url" placeholder="https://ai-docstudio-proxy.yourname.workers.dev" class="theme-input rounded-xl px-3 py-2 text-xs outline-none focus:border-cyan-400" />
+        <p class="text-[11px] opacity-60">Keeps the admin's API key hidden so all users can run Live AI without a key.</p>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="modelSelect" class="text-xs font-semibold opacity-80">Gemini Model</label>
+        <select id="modelSelect" class="theme-input rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-400">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+        </select>
+      </div>
+      <button id="saveSettingsBtn" type="button" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+        Save Settings
+      </button>
+    </div>
+  </div>
+
+  <!-- History Drawer -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col p-5 gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Conversion History</h3>
+        <div class="flex items-center gap-2">
+          <button id="clearHistoryBtn" type="button" class="text-[11px] text-rose-400 hover:underline font-semibold">Clear All</button>
+          <button id="closeHistoryBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-500/20"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="historyList" class="flex-1 overflow-auto flex flex-col gap-2 pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      fileType: null,
+      fileName: '',
+      pdfDoc: null,
+      currentPage: 1,
+      totalPages: 1,
+      rotation: 0,
+      lastDataUrl: null,
+      activeTool: null,
+    };
+
+    const studioState = {
+      mode: 'crop',
+      filter: 'normal',
+      brightness: 100,
+      contrast: 100,
+      baseCanvas: document.createElement('canvas'),
+      history: [],
+      isDrawing: false,
+      startX: 0,
+      startY: 0,
+      cropRect: null,
+    };
+
+    // Toast Notification
+    function showToast(msg, type = 'info') {
+      const colors = {
+        info: 'border-blue-400/40 text-blue-200',
+        success: 'border-emerald-400/40 text-emerald-200',
+        warning: 'border-amber-400/40 text-amber-200',
+        error: 'border-rose-400/40 text-rose-200',
+      };
+      const t = document.createElement('div');
+      t.className = `glass-card rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-xl border ${colors[type] || colors.info} pointer-events-auto transition-opacity duration-300`;
+      t.textContent = msg;
+      $('toastContainer').appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2800);
+    }
+
+    // Theme
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      $('themeIcon').className = isLight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+      localStorage.setItem('docstudio_theme', mode);
+    }
+    applyTheme(localStorage.getItem('docstudio_theme') || 'dark');
+    $('dockThemeBtn').addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+    });
+
+    // Cloudflare Worker URL (Option 2: Shared Proxy)
+    const DEFAULT_WORKER_URL = 'https://ai-docstudio-proxy.tnkthunukkai.workers.dev';
+
+    function getActiveWorkerUrl() {
+      return (localStorage.getItem('docstudio_worker_url') || DEFAULT_WORKER_URL || '').trim();
+    }
+
+    function updateModeBadge() {
+      const hasKey = !!(localStorage.getItem('docstudio_api_key') || '').trim();
+      const hasWorker = !!getActiveWorkerUrl();
+      const b = $('aiModeBadge');
+      if (hasWorker) {
+        b.textContent = 'Live AI (Worker)';
+        b.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold';
+      } else if (hasKey) {
+        b.textContent = 'Live Gemini AI';
+        b.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold';
+      } else {
+        b.textContent = 'Demo Mode';
+        b.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold';
+      }
+    }
+    updateModeBadge();
+
+    $('dockSettingsBtn').addEventListener('click', () => {
+      $('apiKeyInput').value = localStorage.getItem('docstudio_api_key') || '';
+      $('workerUrlInput').value = localStorage.getItem('docstudio_worker_url') || DEFAULT_WORKER_URL;
+      $('modelSelect').value = localStorage.getItem('docstudio_model') || 'gemini-2.5-flash';
+      $('settingsModal').classList.remove('hidden');
+    });
+    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+    $('saveSettingsBtn').addEventListener('click', () => {
+      localStorage.setItem('docstudio_api_key', $('apiKeyInput').value.trim());
+      localStorage.setItem('docstudio_worker_url', $('workerUrlInput').value.trim());
+      localStorage.setItem('docstudio_model', $('modelSelect').value);
+      updateModeBadge();
+      $('settingsModal').classList.add('hidden');
+      showToast('Settings saved!', 'success');
+    });
+
+    // Navigation
+    const toolMeta = {
+      editable: { title: '1. PDF / Image to Editable', format: 'word' },
+      translator: { title: '2. Universal AI Translator', format: 'word' },
+      draft: { title: '3. Reply Letter & Email Draft', format: 'letter' },
+      summary_qa: { title: '4. AI Summary & Q&A', format: 'summary' },
+      custom_prompt: { title: '5. Custom AI Prompt', format: 'custom' },
+      pdf_studio: { title: '6. Smart PDF Cleaner & Crop', format: 'word' },
+    };
+
+    function showDashboard() {
+      state.activeTool = null;
+      $('workspaceView').classList.add('hidden');
+      $('workspaceView').classList.remove('flex');
+      $('dashboardView').classList.remove('hidden');
+    }
+
+    function openTool(toolId) {
+      state.activeTool = toolId;
+      const meta = toolMeta[toolId] || toolMeta.editable;
+      $('activeToolTitle').textContent = meta.title;
+      $('outputFormatSelect').value = meta.format;
+
+      $('dashboardView').classList.add('hidden');
+      $('workspaceView').classList.remove('hidden');
+      $('workspaceView').classList.add('flex');
+
+      const isStudio = toolId === 'pdf_studio';
+      $('standardWorkspace').classList.toggle('hidden', isStudio);
+      $('mobileTabSwitcher').classList.toggle('hidden', isStudio);
+      $('pdfStudioWorkspace').classList.toggle('hidden', !isStudio);
+      $('pdfStudioWorkspace').classList.toggle('flex', isStudio);
+      $('customPromptBar').classList.toggle('hidden', toolId !== 'custom_prompt');
+      $('qaInputBar').classList.toggle('hidden', toolId !== 'summary_qa');
+
+      if (isStudio && state.lastDataUrl) loadStudioFromCurrentPreview();
+    }
+
+    document.querySelectorAll('.tool-card').forEach((card) => {
+      card.addEventListener('click', () => openTool(card.dataset.tool));
+    });
+    // File Upload, Camera & Paste Image (direct overlay input works reliably on mobile)
+    $('fileInput').addEventListener('change', (e) => {
+      try {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          handleFile(file);
+        }
+      } catch (err) {
+        showToast('Upload error: ' + (err.message || err), 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+    $('cameraInput').addEventListener('change', (e) => {
+      try {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          handleFile(file);
+        }
+      } catch (err) {
+        showToast('Camera error: ' + (err.message || err), 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+    $('cameraInput').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    $('pasteImageBtn').addEventListener('click', () => {
+      showToast('Press Ctrl+V (or Cmd+V) anywhere to paste an image!', 'info');
+    });
+    window.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || {}).items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          handleFile(item.getAsFile());
+          return;
+        }
+      }
+    });
+
+    async function handleFile(file) {
+      try {
+        state.fileName = file.name || 'Pasted_Image.png';
+        state.rotation = 0;
+        state.currentPage = 1;
+        $('fileNameLabel').textContent = state.fileName;
+
+        const isPdf = file.type === 'application/pdf' || state.fileName.toLowerCase().endsWith('.pdf');
+        if (isPdf) {
+          if (!window.pdfjsLib) {
+            throw new Error('PDF viewer library is still loading. Please try again in a moment.');
+          }
+          state.fileType = 'pdf';
+          const buf = await file.arrayBuffer();
+          state.pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+          state.totalPages = state.pdfDoc.numPages;
+          $('pageNavWrap').classList.remove('hidden');
+          $('pageNavWrap').classList.add('flex');
+          await renderPreview();
+          if (state.activeTool === 'pdf_studio') loadStudioFromCurrentPreview();
+          showToast(`Loaded ${state.fileName} (${state.totalPages} pages)`, 'success');
+        } else {
+          state.fileType = 'image';
+          state.pdfDoc = null;
+          state.totalPages = 1;
+          $('pageNavWrap').classList.add('hidden');
+          const reader = new FileReader();
+          reader.onerror = () => showToast('Could not read the selected image.', 'error');
+          reader.onload = async (ev) => {
+            state.lastDataUrl = ev.target.result;
+            await renderPreview();
+            if (state.activeTool === 'pdf_studio') loadStudioFromCurrentPreview();
+            showToast(`Loaded ${state.fileName}`, 'success');
+          };
+          reader.readAsDataURL(file);
+        }
+      } catch (err) {
+        showToast('File load failed: ' + (err.message || err), 'error');
+      }
+    }
+
+    $('rotateBtn').addEventListener('click', () => {
+      if (!state.fileType) return showToast('Upload a PDF or Image first.', 'warning');
+      state.rotation = (state.rotation + 90) % 360;
+      renderPreview();
+    });
+    $('prevPageBtn').addEventListener('click', () => { if (state.currentPage > 1) { state.currentPage--; renderPreview(); } });
+    $('nextPageBtn').addEventListener('click', () => { if (state.currentPage < state.totalPages) { state.currentPage++; renderPreview(); } });
+
+    // Run AI
+    $('runAiBtn').addEventListener('click', async () => {
+      if (!state.activeTool || state.activeTool === 'pdf_studio') openTool('editable');
+      const apiKey = (localStorage.getItem('docstudio_api_key') || '').trim();
+      const workerUrl = getActiveWorkerUrl();
+      const model = localStorage.getItem('docstudio_model') || 'gemini-2.5-flash';
+      const targetLang = $('targetLangSelect').value;
+      const format = $('outputFormatSelect').value;
+      const desiredFont = $('desiredFontInput').value.trim();
+      const recipientTone = $('recipientToneInput').value.trim();
+      const customPrompt = $('customPromptInput').value.trim();
+      const qaPrompt = $('qaPromptInput').value.trim();
+
+      $('editorLoading').classList.remove('hidden');
+      $('editorLoading').classList.add('flex');
+      $('editorOutput').classList.add('hidden');
+
+      try {
+        let htmlResult = '';
+        if (!apiKey && !workerUrl) {
+          await new Promise((r) => setTimeout(r, 700));
+          htmlResult = `
+            <h3>Sample AI Output (Demo Mode)</h3>
+            <p><strong>Target Language:</strong> ${targetLang} | <strong>Format:</strong> ${format.toUpperCase()}</p>
+            ${desiredFont ? `<p><strong>Requested Font/Style:</strong> ${desiredFont}</p>` : ''}
+            ${recipientTone ? `<p><strong>Recipient/Tone:</strong> ${recipientTone}</p>` : ''}
+            <table>
+              <thead><tr><th>Item</th><th>Description</th><th>Amount (LKR)</th></tr></thead>
+              <tbody>
+                <tr><td>01</td><td>Document Scanning &amp; OCR</td><td>1,500</td></tr>
+                <tr><td>02</td><td>Translation &amp; Formatting</td><td>2,500</td></tr>
+              </tbody>
+            </table>
+            <p><em>Tip: Add your Gemini API Key or Cloudflare Worker URL in Settings (gear icon) for live AI processing.</em></p>
+          `;
+        } else {
+          if (!state.lastDataUrl) throw new Error('Please upload a PDF or Image first.');
+          const base64Data = state.lastDataUrl.split(',')[1];
+          const promptText = [
+            'You are AI DocStudio, an expert document OCR, translation, table extraction, and official drafting assistant.',
+            'Automatically detect the input language.',
+            `Output format requested: ${format}.`,
+            `Target language: ${targetLang}.`,
+            desiredFont ? `Format text/encoding specifically for: ${desiredFont}.` : '',
+            recipientTone ? `Recipient & Tone: ${recipientTone}.` : '',
+            customPrompt ? `Custom user instruction: ${customPrompt}` : '',
+            qaPrompt ? `Answer this specific question about the document: ${qaPrompt}` : '',
+            'Return clean, semantic HTML only (no markdown fences) using <h3>, <p>, <ul>, <li>, and <table> tags as appropriate.',
+          ].filter(Boolean).join('\n');
+
+          const requestBody = {
+            model,
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inlineData: { mimeType: 'image/png', data: base64Data } },
+              ],
+            }],
+          };
+
+          const endpoint = workerUrl
+            ? workerUrl
+            : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(workerUrl ? requestBody : { contents: requestBody.contents }),
+          });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error.message || 'API Error');
+          htmlResult = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```html|```/g, '').trim();
+        }
+
+        $('editorOutput').innerHTML = htmlResult || '<p>No output returned.</p>';
+        saveHistory({ title: state.fileName || 'Demo Document', format, html: $('editorOutput').innerHTML, time: new Date().toLocaleString() });
+        showToast('AI processing complete!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to process.', 'error');
+      } finally {
+        $('editorLoading').classList.add('hidden');
+        $('editorLoading').classList.remove('flex');
+        $('editorOutput').classList.remove('hidden');
+      }
+    });
+
+    // Exports
+    $('copyTextBtn').addEventListener('click', () => {
+      const text = $('editorOutput').innerText;
+      navigator.clipboard ? navigator.clipboard.writeText(text) : document.execCommand('copy');
+      showToast('Copied text!', 'success');
+    });
+
+    $('copyTsvBtn').addEventListener('click', () => {
+      const rows = Array.from($('editorOutput').querySelectorAll('tr'));
+      if (!rows.length) return showToast('No table found to copy as TSV.', 'warning');
+      const tsv = rows.map((tr) => Array.from(tr.querySelectorAll('th,td')).map((td) => td.innerText.trim()).join('\t')).join('\n');
+      navigator.clipboard && navigator.clipboard.writeText(tsv);
+      showToast('Copied table as TSV for Excel/Sheets!', 'success');
+    });
+
+    $('exportExcelBtn').addEventListener('click', () => {
+      const table = $('editorOutput').querySelector('table');
+      if (!table) return showToast('No table found in editor to export.', 'warning');
+      const wb = XLSX.utils.table_to_book(table, { sheet: 'Sheet1' });
+      XLSX.writeFile(wb, `AI_DocStudio_${Date.now()}.xlsx`);
+      showToast('Excel (.xlsx) downloaded!', 'success');
+    });
+
+    $('exportWordBtn').addEventListener('click', async () => {
+      if (!window.docx) return showToast('docx library still loading.', 'warning');
+      const { Document, Packer, Paragraph, TextRun } = window.docx;
+      const lines = $('editorOutput').innerText.split('\n').map((l) => new Paragraph({ children: [new TextRun(l)] }));
+      const doc = new Document({ sections: [{ children: lines }] });
+      const blob = await Packer.toBlob(doc);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `AI_DocStudio_${Date.now()}.docx`;
+      a.click();
+      showToast('Word (.docx) downloaded!', 'success');
+    });
+
+    $('shareBtn').addEventListener('click', async () => {
+      const text = $('editorOutput').innerText;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'AI DocStudio Output', text }); } catch {}
+      } else {
+        navigator.clipboard && navigator.clipboard.writeText(text);
+        showToast('Copied to clipboard (Share not supported on this browser).', 'info');
+      }
+    });
+
+    // History
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem('docstudio_history') || '[]'); } catch { return []; }
+    }
+    function saveHistory(entry) {
+      const list = getHistory();
+      list.unshift(entry);
+      localStorage.setItem('docstudio_history', JSON.stringify(list.slice(0, 20)));
+    }
+    $('dockHistoryBtn').addEventListener('click', () => {
+      const list = getHistory();
+      const box = $('historyList');
+      box.innerHTML = list.length ? '' : '<p class="text-xs opacity-60 text-center py-6">No saved history yet.</p>';
+      list.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'theme-input rounded-xl p-3 flex items-center justify-between gap-2 cursor-pointer hover:border-cyan-400';
+        div.innerHTML = `<div class="min-w-0"><p class="text-xs font-semibold truncate">${item.title}</p><p class="text-[10px] opacity-60">${item.format.toUpperCase()} • ${item.time}</p></div><i class="fa-solid fa-arrow-up-right-from-square text-xs text-cyan-400"></i>`;
+        div.addEventListener('click', () => {
+          openTool('editable');
+          $('editorOutput').innerHTML = item.html;
+          $('historyModal').classList.add('hidden');
+        });
+        box.appendChild(div);
+      });
+      $('historyModal').classList.remove('hidden');
+    });
+    $('closeHistoryBtn').addEventListener('click', () => $('historyModal').classList.add('hidden'));
+    $('clearHistoryBtn').addEventListener('click', () => {
+      localStorage.removeItem('docstudio_history');
+      $('historyList').innerHTML = '<p class="text-xs opacity-60 text-center py-6">History cleared.</p>';
+    });
+
+    // Smart PDF Cleaner & Crop Studio
+    function loadStudioFromCurrentPreview() {
+      if (!state.lastDataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        studioState.baseCanvas.width = img.width;
+        studioState.baseCanvas.height = img.height;
+        studioState.baseCanvas.getContext('2d').drawImage(img, 0, 0);
+        studioState.history = [];
+        studioState.cropRect = null;
+        $('studioCropBox').classList.add('hidden');
+        $('studioApplyCropBtn').classList.add('hidden');
+        $('studioEmptyState').classList.add('hidden');
+        $('studioCanvasWrap').classList.remove('hidden');
+        $('studioCurPage').textContent = state.currentPage;
+        $('studioTotPages').textContent = state.totalPages;
+        $('studioPageNav').classList.toggle('hidden', state.fileType !== 'pdf');
+        $('studioPageNav').classList.toggle('flex', state.fileType === 'pdf');
+        renderStudioCanvas();
+      };
+      img.src = state.lastDataUrl;
+    }
+
+    function pushStudioHistory() {
+      const snap = document.createElement('canvas');
+      snap.width = studioState.baseCanvas.width;
+      snap.height = studioState.baseCanvas.height;
+      snap.getContext('2d').drawImage(studioState.baseCanvas, 0, 0);
+      studioState.history.push(snap);
+      if (studioState.history.length > 15) studioState.history.shift();
+    }
+
+    function renderStudioCanvas() {
+      const dst = $('studioCanvas');
+      const src = studioState.baseCanvas;
+      if (!src.width || !src.height) return;
+      dst.width = src.width;
+      dst.height = src.height;
+      const ctx = dst.getContext('2d');
+      let b = studioState.brightness, c = studioState.contrast, g = 0;
+      if (studioState.filter === 'clean') { b = Math.min(180, b + 12); c = Math.min(220, c + 30); }
+      else if (studioState.filter === 'bw') { b = Math.min(180, b + 18); c = Math.min(260, c + 70); g = 100; }
+      else if (studioState.filter === 'gray') { g = 100; }
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, dst.width, dst.height);
+      ctx.filter = `brightness(${b}%) contrast(${c}%) grayscale(${g}%)`;
+      ctx.drawImage(src, 0, 0);
+      ctx.restore();
+    }
+
+    function setStudioMode(mode) {
+      studioState.mode = mode;
+      studioState.cropRect = null;
+      $('studioCropBox').classList.add('hidden');
+      $('studioApplyCropBtn').classList.add('hidden');
+      $('studioCropModeBtn').className = mode === 'crop' ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 transition' : 'px-3 py-1.5 rounded-xl theme-input hover:border-indigo-400 text-xs font-semibold flex items-center gap-1.5 transition';
+      $('studioEraseModeBtn').className = mode === 'erase' ? 'px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold flex items-center gap-1.5 transition' : 'px-3 py-1.5 rounded-xl theme-input hover:border-rose-400 text-xs font-semibold flex items-center gap-1.5 transition';
+      $('studioBrushWrap').classList.toggle('hidden', mode !== 'erase');
+      $('studioBrushWrap').classList.toggle('flex', mode === 'erase');
+    }
+    $('studioCropModeBtn').addEventListener('click', () => setStudioMode('crop'));
+    $('studioEraseModeBtn').addEventListener('click', () => setStudioMode('erase'));
+
+    function getCanvasPos(e) {
+      const c = $('studioCanvas');
+      const rect = c.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: cx - rect.left, y: cy - rect.top, sx: c.width / rect.width, sy: c.height / rect.height, rw: rect.width, rh: rect.height };
+    }
+    function drawEraseDot(cx, cy) {
+      const ctx = studioState.baseCanvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cx, cy, parseInt($('studioBrushSize').value, 10), 0, Math.PI * 2);
+      ctx.fill();
+      renderStudioCanvas();
+    }
+
+    ['mousedown', 'touchstart'].forEach((ev) => $('studioCanvas').addEventListener(ev, (e) => {
+      if (!studioState.baseCanvas.width) return;
+      e.preventDefault();
+      studioState.isDrawing = true;
+      const p = getCanvasPos(e);
+      studioState.startX = p.x; studioState.startY = p.y;
+      if (studioState.mode === 'erase') { pushStudioHistory(); drawEraseDot(p.x * p.sx, p.y * p.sy); }
+      else {
+        const box = $('studioCropBox');
+        box.classList.remove('hidden');
+        box.style.left = `${p.x}px`; box.style.top = `${p.y}px`; box.style.width = '0px'; box.style.height = '0px';
+      }
+    }, { passive: false }));
+
+    ['mousemove', 'touchmove'].forEach((ev) => $('studioCanvas').addEventListener(ev, (e) => {
+      if (!studioState.isDrawing) return;
+      e.preventDefault();
+      const p = getCanvasPos(e);
+      if (studioState.mode === 'erase') { drawEraseDot(p.x * p.sx, p.y * p.sy); }
+      else {
+        const cx = Math.max(0, Math.min(p.x, p.rw)), cy = Math.max(0, Math.min(p.y, p.rh));
+        const x = Math.min(studioState.startX, cx), y = Math.min(studioState.startY, cy);
+        const w = Math.abs(cx - studioState.startX), h = Math.abs(cy - studioState.startY);
+        const box = $('studioCropBox');
+        box.style.left = `${x}px`; box.style.top = `${y}px`; box.style.width = `${w}px`; box.style.height = `${h}px`;
+        studioState.cropRect = { x: x * p.sx, y: y * p.sy, w: w * p.sx, h: h * p.sy };
+      }
+    }, { passive: false }));
+
+    ['mouseup', 'mouseleave', 'touchend'].forEach((ev) => $('studioCanvas').addEventListener(ev, () => {
+      if (!studioState.isDrawing) return;
+      studioState.isDrawing = false;
+      if (studioState.mode === 'crop' && studioState.cropRect && studioState.cropRect.w > 12 && studioState.cropRect.h > 12) {
+        $('studioApplyCropBtn').classList.remove('hidden');
+      }
+    }));
+
+    $('studioApplyCropBtn').addEventListener('click', () => {
+      const r = studioState.cropRect;
+      if (!r || r.w < 10 || r.h < 10) return;
+      pushStudioHistory();
+      const tmp = document.createElement('canvas');
+      tmp.width = Math.round(r.w); tmp.height = Math.round(r.h);
+      tmp.getContext('2d').drawImage(studioState.baseCanvas, r.x, r.y, r.w, r.h, 0, 0, tmp.width, tmp.height);
+      studioState.baseCanvas.width = tmp.width; studioState.baseCanvas.height = tmp.height;
+      studioState.baseCanvas.getContext('2d').drawImage(tmp, 0, 0);
+      studioState.cropRect = null;
+      $('studioCropBox').classList.add('hidden');
+      $('studioApplyCropBtn').classList.add('hidden');
+      renderStudioCanvas();
+      showToast('Custom crop applied!', 'success');
+    });
+
+    $('studioSmartCropBtn').addEventListener('click', () => {
+      const src = studioState.baseCanvas;
+      if (!src.width) return showToast('Upload a PDF or Image first.', 'warning');
+      const { data, width, height } = src.getContext('2d').getImageData(0, 0, src.width, src.height);
+      let top = height, bottom = 0, left = width, right = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) {
+            if (y < top) top = y; if (y > bottom) bottom = y; if (x < left) left = x; if (x > right) right = x;
+          }
+        }
+      }
+      if (right <= left || bottom <= top) return showToast('No extra whitespace detected.', 'info');
+      const pad = 16;
+      left = Math.max(0, left - pad); top = Math.max(0, top - pad);
+      right = Math.min(width, right + pad); bottom = Math.min(height, bottom + pad);
+      pushStudioHistory();
+      const tmp = document.createElement('canvas');
+      tmp.width = right - left; tmp.height = bottom - top;
+      tmp.getContext('2d').drawImage(src, left, top, tmp.width, tmp.height, 0, 0, tmp.width, tmp.height);
+      src.width = tmp.width; src.height = tmp.height;
+      src.getContext('2d').drawImage(tmp, 0, 0);
+      renderStudioCanvas();
+      showToast('Smart auto-crop applied!', 'success');
+    });
+
+    $('studioRotateBtn').addEventListener('click', () => {
+      const src = studioState.baseCanvas;
+      if (!src.width) return;
+      pushStudioHistory();
+      const tmp = document.createElement('canvas');
+      tmp.width = src.height; tmp.height = src.width;
+      const tctx = tmp.getContext('2d');
+      tctx.translate(tmp.width / 2, tmp.height / 2);
+      tctx.rotate(Math.PI / 2);
+      tctx.drawImage(src, -src.width / 2, -src.height / 2);
+      src.width = tmp.width; src.height = tmp.height;
+      src.getContext('2d').drawImage(tmp, 0, 0);
+      renderStudioCanvas();
+    });
+
+    $('studioUndoBtn').addEventListener('click', () => {
+      if (!studioState.history.length) return showToast('Nothing to undo.', 'info');
+      const prev = studioState.history.pop();
+      studioState.baseCanvas.width = prev.width; studioState.baseCanvas.height = prev.height;
+      studioState.baseCanvas.getContext('2d').drawImage(prev, 0, 0);
+      renderStudioCanvas();
+    });
+
+    $('studioResetBtn').addEventListener('click', () => {
+      studioState.filter = 'normal'; studioState.brightness = 100; studioState.contrast = 100;
+      $('studioBrightRange').value = 100; $('studioContrastRange').value = 100;
+      $('studioBrightVal').textContent = '100%'; $('studioContrastVal').textContent = '100%';
+      loadStudioFromCurrentPreview();
+    });
+
+    document.querySelectorAll('.studio-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        studioState.filter = btn.dataset.filter;
+        document.querySelectorAll('.studio-filter-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'studio-filter-btn px-2.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold'
+            : 'studio-filter-btn px-2.5 py-2 rounded-xl theme-input text-xs font-semibold hover:border-indigo-400';
+        });
+        renderStudioCanvas();
+      });
+    });
+
+    $('studioBrightRange').addEventListener('input', () => {
+      studioState.brightness = parseInt($('studioBrightRange').value, 10);
+      $('studioBrightVal').textContent = `${studioState.brightness}%`;
+      renderStudioCanvas();
+    });
+    $('studioContrastRange').addEventListener('input', () => {
+      studioState.contrast = parseInt($('studioContrastRange').value, 10);
+      $('studioContrastVal').textContent = `${studioState.contrast}%`;
+      renderStudioCanvas();
+    });
+
+    $('studioPrevPage').addEventListener('click', async () => { if (state.currentPage > 1) { state.currentPage--; await renderPreview(); loadStudioFromCurrentPreview(); } });
+    $('studioNextPage').addEventListener('click', async () => { if (state.currentPage < state.totalPages) { state.currentPage++; await renderPreview(); loadStudioFromCurrentPreview(); } });
+
+    $('studioDownloadPdfBtn').addEventListener('click', () => {
+      if (!$('studioCanvas').width) return showToast('Upload a PDF or Image first.', 'warning');
+      const { jsPDF } = window.jspdf;
+      const w = $('studioCanvas').width, h = $('studioCanvas').height;
+      const pdf = new jsPDF({ orientation: w > h ? 'landscape' : 'portrait', unit: 'px', format: [w, h] });
+      pdf.addImage($('studioCanvas').toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, w, h);
+      pdf.save(`AI_DocStudio_Cleaned_${Date.now()}.pdf`);
+      showToast('Cleaned PDF downloaded!', 'success');
+    });
+
+    $('studioDownloadPngBtn').addEventListener('click', () => {
+      if (!$('studioCanvas').width) return showToast('Upload a PDF or Image first.', 'warning');
+      const a = document.createElement('a');
+      a.href = $('studioCanvas').toDataURL('image/png');
+      a.download = `AI_DocStudio_Cleaned_${Date.now()}.png`;
+      a.click();
+      showToast('Cleaned PNG downloaded!', 'success');
+    });
+  </script>
+</body>
+</html>
