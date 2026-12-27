@@ -102,7 +102,6 @@
       background: rgba(59, 130, 246, 0.15);
       font-weight: 600;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
@@ -128,18 +127,19 @@
         </div>
       </div>
 
+      <!-- Native <label> triggers work reliably on Mobile & Desktop -->
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button id="uploadBtn" type="button" class="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+        <label for="fileInput" id="uploadBtn" class="cursor-pointer px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-solid fa-cloud-arrow-up"></i> <span>Upload File</span>
-        </button>
+        </label>
         <button id="pasteImageBtn" type="button" class="px-3 py-1.5 rounded-full theme-input hover:border-cyan-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-regular fa-paste text-cyan-400"></i> <span class="hidden sm:inline">Paste Image</span><span class="sm:hidden">Paste</span>
         </button>
-        <button id="cameraBtn" type="button" class="px-3 py-1.5 rounded-full theme-input hover:border-indigo-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+        <label for="cameraInput" id="cameraBtn" class="cursor-pointer px-3 py-1.5 rounded-full theme-input hover:border-indigo-400 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-solid fa-camera text-indigo-400"></i> <span class="hidden sm:inline">Camera</span>
-        </button>
-        <input id="fileInput" type="file" accept="application/pdf,image/*" class="hidden" />
-        <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+        <input id="fileInput" type="file" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png" class="sr-only" />
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
       </div>
     </header>
 
@@ -339,4 +339,142 @@
                 <button id="nextPageBtn" type="button" class="w-6 h-6 rounded-lg hover:bg-blue-500/20"><i class="fa-solid fa-chevron-right"></i></button>
               </div>
               <button id="rotateBtn" type="button" class="px-2 py-1 rounded-lg theme-input hover:border-blue-400 text-[11px]" title="Rotate 90°">
-                <i class="fa-
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+            </div>
+          </div>
+          <div class="p-3 flex-1 flex items-center justify-center overflow-auto min-h-[320px]">
+            <div id="previewPlaceholder" class="text-center opacity-60 max-w-xs">
+              <i class="fa-regular fa-file-pdf text-3xl mb-2 text-blue-400"></i>
+              <p class="text-xs font-medium">Upload a PDF, capture a photo, or press Ctrl+V to paste an image.</p>
+            </div>
+            <img id="previewImage" alt="Preview" class="hidden max-w-full max-h-[500px] rounded-xl shadow-lg object-contain" />
+          </div>
+        </div>
+
+        <!-- Right: Editable Output -->
+        <div id="editorPanel" class="glass-card rounded-2xl flex flex-col overflow-hidden">
+          <div class="px-3 py-2 border-b border-slate-500/20 flex items-center justify-between text-xs">
+            <span class="font-semibold opacity-80"><i class="fa-solid fa-pen-to-square mr-1.5 text-cyan-400"></i>Editable AI Output</span>
+            <span id="aiModeBadge" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold">Demo Mode</span>
+          </div>
+
+          <div id="editorLoading" class="hidden p-8 flex-1 flex-col items-center justify-center gap-3 text-xs opacity-80">
+            <i class="fa-solid fa-spinner fa-spin text-2xl text-cyan-400"></i>
+            <span>Gemini AI is processing your document...</span>
+          </div>
+
+          <div id="editorOutput" contenteditable="true" class="p-4 flex-1 outline-none text-sm leading-relaxed overflow-auto min-h-[300px]">
+            <p class="opacity-50 text-xs">Click <strong>Run AI</strong> to extract, translate, summarize, or draft from your document. You can edit the result directly here before exporting.</p>
+          </div>
+
+          <div class="px-3 py-2.5 border-t border-slate-500/20 flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="exportWordBtn" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-file-word"></i> Word (.docx)
+            </button>
+            <button id="exportExcelBtn" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-file-excel"></i> Excel (.xlsx)
+            </button>
+            <button id="copyTextBtn" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl theme-input hover:border-blue-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-regular fa-copy"></i> Copy Text
+            </button>
+            <button id="copyTsvBtn" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl theme-input hover:border-cyan-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-table"></i> Copy TSV
+            </button>
+            <button id="shareBtn" type="button" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-share-nodes"></i> Share
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. Smart PDF Cleaner & Crop Studio Workspace -->
+      <div id="pdfStudioWorkspace" class="hidden flex-col gap-3 min-h-[480px]">
+        <div class="glass-card rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="studioCropModeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-crop-simple"></i> Custom Crop
+            </button>
+            <button id="studioEraseModeBtn" type="button" class="px-3 py-1.5 rounded-xl theme-input hover:border-rose-400 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-eraser text-rose-400"></i> Erase
+            </button>
+            <div id="studioBrushWrap" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-xl theme-input text-xs">
+              <span class="opacity-70 text-[10px]">Size</span>
+              <input id="studioBrushSize" type="range" min="8" max="60" value="22" class="w-16 accent-rose-500" />
+            </div>
+            <button id="studioApplyCropBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-check"></i> Apply Crop
+            </button>
+            <button id="studioSmartCropBtn" type="button" class="px-3 py-1.5 rounded-xl theme-input hover:border-emerald-400 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> Smart Crop
+            </button>
+            <button id="studioRotateBtn" type="button" class="px-2.5 py-1.5 rounded-xl theme-input hover:border-blue-400 text-xs font-semibold" title="Rotate 90°">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="studioUndoBtn" type="button" class="px-2.5 py-1.5 rounded-xl theme-input hover:border-amber-400 text-xs font-semibold">
+              <i class="fa-solid fa-rotate-left"></i> Undo
+            </button>
+            <button id="studioResetBtn" type="button" class="px-2.5 py-1.5 rounded-xl theme-input hover:border-rose-400 text-xs font-semibold text-rose-400">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-3 flex-1">
+          <div class="lg:col-span-3 glass-card rounded-2xl p-3 flex items-center justify-center overflow-auto min-h-[360px] relative">
+            <div id="studioEmptyState" class="text-center max-w-xs opacity-70">
+              <i class="fa-solid fa-crop-simple text-3xl text-indigo-400 mb-2"></i>
+              <p class="text-sm font-semibold">Upload a PDF or Image</p>
+              <p class="text-xs mt-1">Erase unwanted areas, enhance clarity, Smart/Custom Crop and download as a clean PDF.</p>
+            </div>
+            <div id="studioCanvasWrap" class="hidden relative inline-block select-none touch-none">
+              <canvas id="studioCanvas" class="max-w-full h-auto rounded-xl shadow-lg border border-slate-500/30 bg-white block cursor-crosshair"></canvas>
+              <div id="studioCropBox" class="hidden absolute border-2 border-dashed border-indigo-500 bg-indigo-500/15 pointer-events-none rounded-sm"></div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex flex-col gap-4">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider opacity-70 mb-2">Enhance Clarity</h4>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-filter="normal" class="studio-filter-btn px-2.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Original</button>
+                <button type="button" data-filter="clean" class="studio-filter-btn px-2.5 py-2 rounded-xl theme-input text-xs font-semibold hover:border-indigo-400">Clean Scan</button>
+                <button type="button" data-filter="bw" class="studio-filter-btn px-2.5 py-2 rounded-xl theme-input text-xs font-semibold hover:border-indigo-400">High B&amp;W</button>
+                <button type="button" data-filter="gray" class="studio-filter-btn px-2.5 py-2 rounded-xl theme-input text-xs font-semibold hover:border-indigo-400">Grayscale</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div>
+                <div class="flex justify-between text-xs font-medium mb-1"><span>Brightness</span><span id="studioBrightVal">100%</span></div>
+                <input id="studioBrightRange" type="range" min="60" max="150" value="100" class="w-full accent-blue-500" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium mb-1"><span>Contrast</span><span id="studioContrastVal">100%</span></div>
+                <input id="studioContrastRange" type="range" min="60" max="180" value="100" class="w-full accent-indigo-500" />
+              </div>
+            </div>
+            <div id="studioPageNav" class="hidden items-center justify-between px-3 py-2 rounded-xl theme-input">
+              <button id="studioPrevPage" type="button" class="w-7 h-7 rounded-lg hover:bg-blue-500/20 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+              <span class="text-xs font-semibold">Page <span id="studioCurPage">1</span> / <span id="studioTotPages">1</span></span>
+              <button id="studioNextPage" type="button" class="w-7 h-7 rounded-lg hover:bg-blue-500/20 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="mt-auto flex flex-col gap-2 pt-2 border-t border-slate-500/20">
+              <button id="studioDownloadPdfBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold shadow-lg flex items-center justify-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i> Download Cleaned PDF
+              </button>
+              <button id="studioDownloadPngBtn" type="button" class="w-full py-2 rounded-xl theme-input hover:border-cyan-400 text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95">
+                <i class="fa-regular fa-image text-cyan-400"></i> Download PNG
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Floating Action Dock -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-card rounded-full px-3 py-1.5 shadow-2xl flex items-center gap-1 sm:gap-2">
+    <button id="dockHomeBtn" type="button" class="w-10 h-10 rounded-full hover:bg-blue-500/20 text-blue-400 flex items-center justify-center transition
